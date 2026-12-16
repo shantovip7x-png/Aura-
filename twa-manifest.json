@@ -1,0 +1,50 @@
+{
+  "packageId": "com.aurashop.bd",
+  "host": "ais-pre-6ouxtmaxtmdxveyvihmjfi-995687303757.asia-northeast1.run.app",
+  "name": "Aura Shop — আউরা শপ",
+  "launcherName": "Aura Shop",
+  "display": "standalone",
+  "themeColor": "#F68B1E",
+  "themeColorDark": "#D87412",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#212121",
+  "navigationDividerColor": "#E0E0E0",
+  "navigationDividerColorDark": "#212121",
+  "backgroundColor": "#F68B1E",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-6ouxtmaxtmdxveyvihmjfi-995687303757.asia-northeast1.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-6ouxtmaxtmdxveyvihmjfi-995687303757.asia-northeast1.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "aurashop"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-6ouxtmaxtmdxveyvihmjfi-995687303757.asia-northeast1.run.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    },
+    "locationDelegation": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ais-pre-6ouxtmaxtmdxveyvihmjfi-995687303757.asia-northeast1.run.app/",
+  "minSdkVersion": 26,
+  "targetSdkVersion": 34,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

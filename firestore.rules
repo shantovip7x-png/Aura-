@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_@.\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email != null &&
+          request.auth.token.email_verified == true &&
+          (
+            request.auth.token.email == 'shantovip7x@gmail.com' ||
+            exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+          ))
+      );
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['categories', 'delivery']) &&
+        data.keys().hasOnly(['logoUrl', 'heroBanners', 'categories', 'bkash', 'nagad', 'delivery']) &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500)) &&
+        (!('bkash' in data) || (data.bkash is string && data.bkash.size() <= 20)) &&
+        (!('nagad' in data) || (data.nagad is string && data.nagad.size() <= 20)) &&
+        (!('heroBanners' in data) || (data.heroBanners is list && data.heroBanners.size() <= 20)) &&
+        data.categories is list && data.categories.size() <= 40 &&
+        data.delivery is map &&
+        data.delivery.keys().hasAll(['inside', 'sub', 'outside']) &&
+        data.delivery.inside is number && data.delivery.inside >= 0 && data.delivery.inside <= 5000 &&
+        data.delivery.sub is number && data.delivery.sub >= 0 && data.delivery.sub <= 5000 &&
+        data.delivery.outside is number && data.delivery.outside >= 0 && data.delivery.outside <= 5000;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'price', 'image', 'category', 'active']) &&
+        data.keys().hasOnly(['name', 'price', 'oldPrice', 'image', 'category', 'tag', 'order', 'active', 'code', 'description', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+        data.price is number && data.price >= 0 && data.price <= 1000000 &&
+        (!('oldPrice' in data) || data.oldPrice == null || (data.oldPrice is number && data.oldPrice >= 0 && data.oldPrice <= 1000000)) &&
+        data.image is string && data.image.size() <= 600 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+        (!('tag' in data) || (data.tag is string && data.tag.size() <= 60)) &&
+        (!('order' in data) || (data.order is number && data.order >= 0 && data.order <= 10000)) &&
+        data.active is bool &&
+        (!('code' in data) || (data.code is string && data.code.size() <= 40)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 800));
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['orderId', 'uid', 'name', 'district', 'address', 'mobile', 'productName', 'productCode', 'unitPrice', 'quantity', 'deliveryCharge', 'total', 'zone', 'paymentMethod', 'paymentStatus', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['orderId', 'uid', 'name', 'district', 'thana', 'village', 'address', 'mobile', 'productName', 'productCode', 'unitPrice', 'quantity', 'deliveryCharge', 'total', 'zone', 'paymentMethod', 'paymentStatus', 'trx', 'size', 'status', 'createdAt']) &&
+        data.orderId is string && data.orderId.matches('^AS-[A-Z0-9]{8}$') &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.district is string && data.district.size() >= 1 && data.district.size() <= 80 &&
+        (!('thana' in data) || (data.thana is string && data.thana.size() <= 80)) &&
+        (!('village' in data) || (data.village is string && data.village.size() <= 80)) &&
+        data.address is string && data.address.size() >= 1 && data.address.size() <= 300 &&
+        data.mobile is string && data.mobile.matches('^01[3-9]\\d{8}$') &&
+        data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 160 &&
+        data.productCode is string && data.productCode.size() >= 1 && data.productCode.size() <= 40 &&
+        data.unitPrice is number && data.unitPrice >= 0 &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 99 &&
+        data.deliveryCharge is number && data.deliveryCharge >= 0 &&
+        data.total is number && data.total >= 0 &&
+        data.zone in ['inside', 'sub', 'outside'] &&
+        data.paymentMethod in ['bKash', 'Nagad', 'COD'] &&
+        data.paymentStatus in ['Due', 'Unverified', 'Verified', 'Paid'] &&
+        (!('trx' in data) || (data.trx is string && data.trx.size() <= 20)) &&
+        (!('size' in data) || (data.size is string && data.size.size() <= 60)) &&
+        data.status in ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Completed', 'Cancelled', 'Rejected'];
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['completedCount']) &&
+        data.keys().hasOnly(['name', 'mobile', 'completedCount']) &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 120)) &&
+        (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 15)) &&
+        data.completedCount is number && data.completedCount >= 0 && data.completedCount <= 100000;
+    }
+
+    // Storefront settings: public read, admin write
+    match /site_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isAdmin() && isValidSiteSettings(incoming());
+      allow delete: if false;
+    }
+
+    // Products: public read, admin write
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isAdmin() && isValidProduct(incoming());
+      allow update: if isValidId(productId) && isAdmin() && isValidProduct(incoming());
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Orders: customer creates own Pending order, reads own orders; admin manages all
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isValidId(orderId) && isSignedIn() &&
+        isValidOrder(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().status == 'Pending' &&
+        (
+          (incoming().paymentMethod == 'COD' && incoming().paymentStatus == 'Due') ||
+          (incoming().paymentMethod != 'COD' && incoming().paymentStatus == 'Unverified')
+        );
+      allow update: if isValidId(orderId) && isAdmin() &&
+        isValidOrder(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().orderId == existing().orderId;
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // Customers: owner can read/create/delete own profile, admin updates completedCount
+    match /customers/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isSignedIn() && isValidCustomer(incoming()) &&
+        ((request.auth.uid == uid && incoming().completedCount == 0) || isAdmin());
+      allow update: if isValidId(uid) && isValidCustomer(incoming()) && (
+        isAdmin() ||
+        (request.auth.uid == uid &&
+         incoming().completedCount == existing().completedCount &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mobile']))
+      );
+      allow delete: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (
+        request.auth.uid == adminId ||
+        (request.auth.token.email != null && request.auth.token.email == adminId) ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

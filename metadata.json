@@ -1,0 +1,6 @@
+{
+  "name": "Aura Shop — আউরা শপ",
+  "description": "A pantry close to home — Safe and reliable food to every home in Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
